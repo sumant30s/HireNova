@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>HireNova | Job Workflow Workbench</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f5f7fb; color: #162237; }
+    * {box-sizing: border-box} body { margin: 0; } header { background: #152b4a; color: white; padding: 24px max(24px, calc((100vw - 1000px)/2)); }
+    header h1 { margin:0 0 4px; letter-spacing:-.02em; } header p { opacity:.85; margin: 0; font-size:14px; }
+    main { max-width: 1000px; margin:24px auto; padding: 0 20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    section { background:white; padding:22px; border:1px solid #e1e6ef; border-radius:14px; box-shadow:0 4px 24px #2436510a; }
+    section.output {grid-column: 1 / -1;} h2 {font-size:18px; margin:0 0 16px;} label { display:block; font-size:13px; font-weight:650; margin:12px 0 5px; }
+    input,textarea,select {font:inherit; font-size:14px; width:100%; border:1px solid #aebdce; border-radius:8px; padding:10px; background:white;}
+    textarea { min-height:168px; resize:vertical; } select { height:42px } button { border:0; background:#1964c7; padding:11px 18px; border-radius:8px; font-weight:650; color:white; cursor:pointer; margin-top:14px;} button:hover {background:#124a9a;} button:disabled {opacity:.5;}
+    pre { background:#f3f7ff; white-space:pre-wrap; word-break:break-word; padding:15px; border-radius:8px; font-size:13px; }
+    .hint,.status {color:#55657a;font-size:13px} .warning {color:#9a3412;} .ok {color:#126038;}
+    @media (max-width:780px){main{grid-template-columns:1fr}section.output{grid-column:1}header{padding:22px}}
+  </style>
+</head>
+<body>
+<header><h1>HireNova</h1><p>Local-first AI job workflow workbench · FastAPI + SQLite + optional LLM + MCP</p></header>
+<main>
+  <section>
+    <h2>1 · Save a job description</h2>
+    <form id="job-form">
+      <label for="title">Role title</label><input id="title" required minlength="2" maxlength="120" placeholder="Full Stack Software Engineer"/>
+      <label for="description">Job description</label><textarea id="description" required minlength="15" placeholder="Paste a job description here..."></textarea>
+      <button type="submit">Save job</button>
+    </form>
+  </section>
+  <section>
+    <h2>2 · Run a workflow</h2>
+    <label for="job">Saved job</label><select id="job"></select>
+    <label for="skills">Your demonstrated skills (comma separated)</label><textarea id="skills" placeholder="Python, FastAPI, SQL, Git, React"></textarea>
+    <label><input type="checkbox" id="use-llm" style="width:auto"/> Add optional live LLM summary</label>
+    <p class="hint">Live LLM calls require a server-side API key and will send the saved job description to the provider. Off by default.</p>
+    <button type="button" id="run">Analyze skills</button>
+  </section>
+  <section class="output" aria-live="polite">
+    <h2>3 · Review the results</h2>
+    <div id="status" class="status">Save a job and run an analysis to see matched skills and gaps.</div>
+    <pre id="result" hidden></pre>
+    <p class="hint">Transparent vocabulary matching, not an ATS score or hiring prediction. No resumes are uploaded.</p>
+  </section>
+</main>
+<script>
+ const $ = (id) => document.getElementById(id);
+ const status = (msg, error = false) => { $('status').textContent = msg; $('status').className = error ? 'status warning' : 'status ok'; };
+ const request = async (url, opts) => { const r = await fetch(url, opts); const body = await r.json(); if (!r.ok) throw Error(body.detail || r.statusText); return body; };
+ async function refresh() {
+   const jobs = await request('/api/jobs'); $('job').replaceChildren();
+   for (const item of jobs) { const option = document.createElement('option'); option.value=item.id; option.textContent=item.title; $('job').append(option); }
+   if (!jobs.length) {const option=document.createElement('option'); option.textContent='Create a job first'; $('job').append(option);}
+ }
+ $('job-form').addEventListener('submit', async (event) => {
+   event.preventDefault();
+   try { const item=await request('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('title').value,description:$('description').value})}); await refresh(); $('job').value=item.id; status('Job saved. Add your skills and click Analyze.'); }
+   catch(error) {status(error.message,true);}
+ });
+ $('run').addEventListener('click', async () => {
+   try {
+     if (!$('job').value) throw Error('Save a job first.');
+     const skills=$('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+     const data=await request(`/api/jobs/${encodeURIComponent($('job').value)}/analyze`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile_skills:skills,use_llm:$('use-llm').checked})});
+     $('result').hidden=false; $('result').textContent=JSON.stringify(data,null,2); status('Analysis stored successfully.');
+   } catch(error) {status(error.message,true);}
+ });
+ refresh().catch(error=>status(error.message,true));
+</script>
+</body>
+</html>

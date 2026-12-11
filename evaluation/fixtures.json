@@ -1,0 +1,6 @@
+[
+  {"job": "Build Python and FastAPI APIs with SQL", "skills": ["Python", "SQL"], "expected_gaps": ["FastAPI"]},
+  {"job": "Work with large language models, MCP and automation", "skills": ["MCP", "LLMs"], "expected_gaps": ["Automation"]},
+  {"job": "We use React and PostgreSQL", "skills": ["React", "PostgreSQL"], "expected_gaps": []},
+  {"job": "Improve Docker workflows using GitHub Actions", "skills": ["GitHub Actions"], "expected_gaps": ["Docker"]}
+]
