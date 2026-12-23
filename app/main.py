@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 import httpx
 from .core import compare_skills
 from .llm import summarize_description
@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class NewJob(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     title: str = Field(min_length=2, max_length=120)
     description: str = Field(min_length=15, max_length=20000)
 
@@ -41,7 +43,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/jobs", status_code=201)
     def new_job(payload: NewJob):
-        return create_job(database, payload.title.strip(), payload.description.strip())
+        return create_job(database, payload.title, payload.description)
 
     @app.get("/api/jobs/{job_id}")
     def job_detail(job_id: str):
