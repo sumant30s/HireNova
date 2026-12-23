@@ -26,6 +26,8 @@ Open [the dashboard](http://127.0.0.1:8000/) or [interactive API docs](http://12
 
 The matcher recognizes aliases such as `postgres` and `postgresql`. It uses word boundaries so `NoSQL` does not count as `SQL`. When it finds no recognized requirements, coverage is `null`.
 
+![HireNova dashboard showing the sample job and its four matched skills](docs/workflow.png)
+
 ## Follow a request
 
 ```mermaid
