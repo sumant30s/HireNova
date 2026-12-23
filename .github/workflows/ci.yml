@@ -2,8 +2,11 @@ name: Backend tests and evaluation
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

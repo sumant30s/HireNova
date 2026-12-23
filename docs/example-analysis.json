@@ -1,0 +1,25 @@
+{
+  "requirements_detected": [
+    "Python",
+    "FastAPI",
+    "REST APIs",
+    "PostgreSQL",
+    "pytest"
+  ],
+  "matched": [
+    "Python",
+    "FastAPI",
+    "REST APIs",
+    "pytest"
+  ],
+  "not_demonstrated": [
+    "PostgreSQL"
+  ],
+  "coverage_percent": 80,
+  "next_actions": [
+    "Build a small example demonstrating PostgreSQL."
+  ],
+  "disclaimer": "Vocabulary-based coverage only; not an ATS score or hiring prediction.",
+  "ai_summary": null,
+  "model_used": false
+}
