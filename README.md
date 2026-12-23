@@ -92,7 +92,7 @@ Invalid payloads return 422. A summary request without a configured key returns 
 .\.venv\Scripts\python.exe -m scripts.evaluate
 ```
 
-The workflow runs tests and four deterministic examples on pushes and pull requests. To reproduce the dashboard screenshot, install Playwright in the same environment and run the helper below. It starts its own temporary server and database.
+The workflow runs tests and four deterministic examples on pushes and pull requests. Pull requests also exercise the dashboard in Chromium and attach a screenshot as the `dashboard-preview` artifact for seven days. To reproduce the dashboard screenshot, install Playwright in the same environment and run the helper below. It starts its own temporary server and database.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install playwright
